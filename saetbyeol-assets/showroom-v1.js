@@ -191,6 +191,12 @@
   showProduct();
 
   const studioForm = get('studio-form');
+  // 휴대폰 하단 고정 메뉴가 AI 스튜디오 입력 칸을 덮지 않게, 스튜디오가 화면에 오면 메뉴를 감춥니다.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      for (const entry of entries) document.body.classList.toggle('in-studio', entry.isIntersecting);
+    }, { rootMargin:'-10% 0px -10% 0px' }).observe(get('preview'));
+  }
   const studioRoom = get('studio-room-image');
   const studioStage = get('studio-stage');
   const stageCaption = get('stage-caption');
