@@ -215,6 +215,14 @@
   const viewSwitch = get('studio-view-switch');
   const viewOriginal = get('view-original');
   const viewAI = get('view-ai');
+  const geminiKeyBox = get('gemini-key-box');
+  const keyInput = get('gemini-key-input');
+  const keySave = get('gemini-key-save');
+  const keyClear = get('gemini-key-clear');
+  const keyNote = get('gemini-key-note');
+  const keyHelp = get('ai-key-help');
+  const consentText = get('ai-consent-text');
+  let studioMode = 'none';
   let aiRequest = null;
   let aiResultURL = '';
   let tableGuideSupported = false;
@@ -411,7 +419,13 @@
   aiAlignment.addEventListener('change', () => { resetAIResult(); updateTableGuide(); });
   aiConsent.addEventListener('change', () => { if (!aiConsent.checked) resetAIResult(); });
 
-  async function roomUpload(points) {
+  function canvasToBlob(canvas, quality) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('사진을 읽을 수 없어요.')), 'image/jpeg', quality);
+    });
+  }
+
+  async function captureRoom(points) {
     await studioRoom.decode();
     const scale = Math.min(1, 1600 / Math.max(studioRoom.naturalWidth, studioRoom.naturalHeight));
     const canvas = document.createElement('canvas');
@@ -421,16 +435,185 @@
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(studioRoom, 0, 0, canvas.width, canvas.height);
-    const jpeg = () => new Promise((resolve, reject) => {
-      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('사진을 읽을 수 없어요.')), 'image/jpeg', .92);
-    });
-    const photo = await jpeg();
-    if (!points.length) return photo;
+    const photo = await canvasToBlob(canvas, .92);
+    if (!points.length) return { photo, guide:null };
     drawTableLine(canvas, points);
-    const images = new FormData();
-    images.append('room', photo, 'room.jpg');
-    images.append('tableGuide', await jpeg(), 'table-guide.jpg');
-    return images;
+    return { photo, guide:await canvasToBlob(canvas, .92) };
+  }
+
+  const GEMINI_KEY_STORAGE = 'saetbyeol_gemini_api_key';
+  const geminiModels = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
+  const referenceCache = new Map();
+  let memoryKey = '';
+
+  function storedKey() {
+    try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim() || memoryKey; }
+    catch { return memoryKey; }
+  }
+  function saveKey(value) {
+    memoryKey = value;
+    try {
+      if (value) localStorage.setItem(GEMINI_KEY_STORAGE, value);
+      else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      return true;
+    } catch { return false; }
+  }
+  function refreshKeyUI() {
+    const key = storedKey();
+    if (keyInput.value !== key) keyInput.value = key;
+    keyClear.hidden = !key;
+    keyNote.dataset.saved = String(Boolean(key));
+    keyNote.textContent = key
+      ? '키가 이 브라우저에 저장되어 있어요. AI 조명 이미지 만들기를 누르면 바로 생성해요.'
+      : '키는 이 브라우저에만 저장되고 쇼룸 서버로 전송되지 않아요. 구글 AI 스튜디오에서 발급한 키를 붙여넣어 주세요.';
+    keyHelp.hidden = Boolean(key) || studioMode !== 'browser';
+  }
+  keySave.addEventListener('click', () => {
+    const value = keyInput.value.trim();
+    if (!value) {
+      aiStatus.textContent = 'Gemini API 키를 입력해 주세요.';
+      keyInput.focus();
+      return;
+    }
+    saveKey(value);
+    refreshKeyUI();
+    aiStatus.textContent = 'Gemini API 키를 저장했어요. 이제 AI 조명 이미지를 만들 수 있어요.';
+  });
+  keyClear.addEventListener('click', () => {
+    saveKey('');
+    refreshKeyUI();
+    resetAIResult();
+    aiStatus.textContent = '저장된 API 키를 지웠어요.';
+  });
+  keyInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); keySave.click(); }
+  });
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('제품 사진을 불러오지 못했어요.'));
+      image.src = src;
+    });
+  }
+
+  async function referenceJpeg(product) {
+    if (referenceCache.has(product.id)) return referenceCache.get(product.id);
+    const image = await loadImage('saetbyeol-photos/placement/' + product.id + '.webp');
+    const scale = Math.min(1, 720 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d', { alpha:false });
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await canvasToBlob(canvas, .9);
+    referenceCache.set(product.id, blob);
+    return blob;
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+      reader.onerror = () => reject(new Error('사진을 읽을 수 없어요.'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function studioPrompt(product, tone, alignment, hasGuide) {
+    let direction = 'Use the existing fixture’s ceiling mounting point when visible and fit the new fixture to the geometry of the room. Choose the orientation from the surrounding architecture and camera perspective.';
+    if (alignment === 'table') {
+      direction = hasGuide
+        ? 'The THIRD image is a copy of the room annotated with a pink line along one long edge of the exact dining table to use. Place the fixture centered above that table. In three-dimensional space, its long axis must be parallel to the marked edge. Use the same vanishing direction after projecting the fixture onto the ceiling. Do not default to an image-horizontal axis or the angle in the product photo. The line is only a guide; never render the line, its endpoints, or any other marks in the output.'
+        : 'Place the fixture centered over the dining table. Align its long axis with the table’s long edge in three-dimensional space and use the same vanishing direction in perspective.';
+    }
+    return [
+      'Edit the FIRST image, a real room photo. The SECOND image is only the exact fixture reference.',
+      'Completely remove the existing fixture being replaced, including its mounting plate, cords, shadows and old light spill. Restore the ceiling behind it.',
+      'Install only one instance of the referenced fixture (' + product.name + '). Preserve shade count, shape, colors and materials. Fit it in three dimensions, at plausible scale, with all shades oriented as they would be when installed.',
+      direction,
+      'Use approximately ' + tone.id + ' K for the emitted light. Render believable shadows and illumination. Keep the exact camera crop and perspective, furniture, walls, ceiling, table and architectural features. Change only the replaced fixture and its light. No extra lamps, markings, text or collage. Return one edited photo.'
+    ].join(' ');
+  }
+
+  function geminiErrorMessage(status, message) {
+    const text = String(message || '');
+    if (status === 400 && /API key not valid|invalid api key|API_KEY_INVALID/i.test(text)) {
+      return 'Gemini API 키가 올바르지 않아요. 키를 다시 확인해 주세요.';
+    }
+    if (status === 400) return 'Gemini가 요청을 이해하지 못했어요. 사진을 바꿔 다시 시도해 주세요.';
+    if (status === 401 || status === 403) {
+      return '이 키로는 Gemini 이미지 기능을 쓸 수 없어요. 구글 AI 스튜디오에서 키와 API 사용 설정을 확인해 주세요.';
+    }
+    if (status === 429) {
+      if (/limit:\s*0/.test(text)) {
+        return 'Gemini 무료 등급에서는 이미지 생성이 지원되지 않아요. 구글 AI 스튜디오(ai.dev/rate-limit)에서 결제를 연결한 유료 등급 키를 넣어 주세요.';
+      }
+      return 'Gemini 사용량 한도에 걸렸어요. 잠시 뒤 다시 시도해 주세요.';
+    }
+    if (status === 404) return '이미지 생성 모델을 찾지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    if (status >= 500) return 'Gemini 서버가 잠시 응답하지 않아요. 잠시 뒤 다시 시도해 주세요.';
+    return 'AI 조명 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
+
+  async function geminiEdit({ photo, guide, product, tone, alignment, signal }) {
+    const key = storedKey();
+    if (!key) throw new Error('Gemini API 키를 먼저 저장해 주세요.');
+    const [roomData, referenceData, guideData] = await Promise.all([
+      blobToBase64(photo),
+      referenceJpeg(product).then(blobToBase64),
+      guide ? blobToBase64(guide) : Promise.resolve('')
+    ]);
+    const parts = [
+      { text:studioPrompt(product, tone, alignment, Boolean(guide)) },
+      { inlineData:{ mimeType:'image/jpeg', data:roomData } },
+      { inlineData:{ mimeType:'image/jpeg', data:referenceData } }
+    ];
+    if (guideData) parts.push({ inlineData:{ mimeType:'image/jpeg', data:guideData } });
+    const body = JSON.stringify({
+      contents:[{ role:'user', parts }],
+      generationConfig:{ responseModalities:['TEXT', 'IMAGE'] }
+    });
+    let fallbackMessage = '';
+    for (let index = 0; index < geminiModels.length; index++) {
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + geminiModels[index] + ':generateContent?key=' + encodeURIComponent(key);
+      let response;
+      try {
+        response = await fetch(url, {
+          method:'POST', headers:{ 'Content-Type':'application/json' }, body,
+          signal:AbortSignal.any([signal, AbortSignal.timeout(150_000)])
+        });
+      } catch (error) {
+        if (signal.aborted) throw error;
+        throw new Error(error.name === 'TimeoutError'
+          ? 'AI 생성에 시간이 오래 걸려 중단했어요. 잠시 뒤 다시 시도해 주세요.'
+          : 'Gemini API에 연결하지 못했어요. 인터넷 연결과 API 키를 확인해 주세요.');
+      }
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        fallbackMessage = geminiErrorMessage(response.status, data?.error?.message);
+        if (response.status === 404 && index < geminiModels.length - 1) continue;
+        throw new Error(fallbackMessage);
+      }
+      const candidate = data?.candidates?.[0];
+      const imagePart = candidate?.content?.parts?.find(part => part.inlineData?.data || part.inline_data?.data);
+      if (!imagePart) {
+        if (candidate?.finishReason === 'SAFETY' || data?.promptFeedback?.blockReason) {
+          throw new Error('이 사진은 안전 정책상 AI로 편집할 수 없어요. 다른 사진으로 시도해 주세요.');
+        }
+        throw new Error('AI가 이미지를 만들지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+      }
+      const inline = imagePart.inlineData || imagePart.inline_data;
+      const binary = atob(inline.data);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type:inline.mimeType || inline.mime_type || 'image/png' });
+    }
+    throw new Error(fallbackMessage || 'AI 조명 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');
   }
 
   studioForm.addEventListener('submit', async event => {
@@ -453,6 +636,12 @@
       aiConsent.focus();
       return;
     }
+    if (studioMode === 'browser' && !storedKey()) {
+      aiStatus.textContent = 'Gemini API 키를 먼저 저장해 주세요.';
+      geminiKeyBox.hidden = false;
+      keyInput.focus();
+      return;
+    }
     const product = productById.get(studioProduct.value);
     const tone = toneById.get(studioTone.value);
     if (!product || !tone || aiRequest) return;
@@ -464,18 +653,36 @@
     aiStatus.textContent = '기존 조명을 지우고 선택한 조명을 설치하는 중이에요. 잠시 기다려 주세요.';
     let pending = '';
     try {
-      const photo = await roomUpload(points);
+      const captured = await captureRoom(points);
       if (request.signal.aborted) return;
-      const settings = new URLSearchParams({ product:product.id, tone:tone.id, alignment });
-      const response = await fetch('/api/studio?' + settings, {
-        method:'POST', headers:points.length ? { 'X-Photo-Consent':'yes' } : { 'Content-Type':'image/jpeg', 'X-Photo-Consent':'yes' },
-        body:photo, signal:request.signal
-      });
-      if (!response.ok) {
-        const failure = await response.json().catch(() => null);
-        throw new Error(failure?.error || 'AI 편집을 완료하지 못했어요.');
+      let resultBlob;
+      if (studioMode === 'server') {
+        const settings = new URLSearchParams({ product:product.id, tone:tone.id, alignment });
+        let body;
+        if (captured.guide) {
+          body = new FormData();
+          body.append('room', captured.photo, 'room.jpg');
+          body.append('tableGuide', captured.guide, 'table-guide.jpg');
+        } else {
+          body = captured.photo;
+        }
+        const response = await fetch('/api/studio?' + settings, {
+          method:'POST',
+          headers:captured.guide ? { 'X-Photo-Consent':'yes' } : { 'Content-Type':'image/jpeg', 'X-Photo-Consent':'yes' },
+          body, signal:request.signal
+        });
+        if (!response.ok) {
+          const failure = await response.json().catch(() => null);
+          throw new Error(failure?.error || 'AI 편집을 완료하지 못했어요.');
+        }
+        resultBlob = await response.blob();
+      } else {
+        resultBlob = await geminiEdit({
+          photo:captured.photo, guide:captured.guide, product, tone, alignment, signal:request.signal
+        });
       }
-      pending = URL.createObjectURL(await response.blob());
+      if (request.signal.aborted) return;
+      pending = URL.createObjectURL(resultBlob);
       const image = new Image();
       image.src = pending;
       await image.decode();
@@ -506,34 +713,45 @@
     }
   });
 
+  function enableStudio(mode) {
+    studioMode = mode;
+    studioAI.hidden = false;
+    tableGuideSupported = true;
+    get('ai-availability').hidden = true;
+    get('ai-local-help').hidden = true;
+    geminiKeyBox.hidden = mode !== 'browser';
+    consentText.textContent = mode === 'browser'
+      ? '사진을 Google Gemini에 보내 조명을 교체하는 데 동의합니다.'
+      : '사진을 OpenAI에 보내 조명을 교체하는 데 동의합니다.';
+    if (mode === 'browser') refreshKeyUI();
+    updateTableGuide();
+  }
+
   async function configureStudio() {
     const availability = get('ai-availability');
     const localHelp = get('ai-local-help');
     if (location.protocol === 'file:') {
-      availability.textContent = 'AI 이미지를 만들려면 AI 스튜디오를 실행해 주세요.';
+      availability.textContent = 'AI 이미지를 만들려면 AI 스튜디오를 실행하거나 인터넷 주소로 쇼룸을 열어 주세요.';
       localHelp.hidden = false;
       return;
     }
     const localServer = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
     try {
-      const response = await fetch('/api/studio');
+      const response = await fetch('/api/studio', { cache:'no-store' });
       if (!response.ok) throw new Error('Studio connection unavailable');
       const settings = await response.json();
       connectKakaoChat(settings.kakaoChat);
       if (settings.aiAvailable) {
-        tableGuideSupported = settings.tableGuide === true;
-        updateTableGuide();
-        studioAI.hidden = false;
-        availability.hidden = true;
+        enableStudio('server');
         return;
       }
       availability.textContent = localServer
         ? 'AI 서버에 OpenAI API 키가 등록되지 않았어요. 실행 중인 서버를 닫고 아래 방법으로 다시 열어 주세요.'
         : '이 쇼룸에 AI 자동 교체 서비스가 아직 연결되지 않았어요.';
-    } catch {
-      availability.textContent = 'AI 서버에 연결할 수 없어요.';
-    }
-    localHelp.hidden = !localServer;
+      localHelp.hidden = !localServer;
+      return;
+    } catch { /* Static hosting has no API; the browser key is used instead. */ }
+    enableStudio('browser');
   }
   configureStudio();
 

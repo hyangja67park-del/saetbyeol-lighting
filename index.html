@@ -158,17 +158,27 @@
                 </select></label>
               </div>
               <button type="button" class="text-action" id="ai-table-jump" hidden>사진에서 식탁 기준선 표시</button>
-              <label class="consent"><input id="ai-photo-consent" type="checkbox" aria-describedby="ai-photo-policy"> <span>사진을 OpenAI에 보내 조명을 교체하는 데 동의합니다.</span></label>
+              <div class="gemini-key" id="gemini-key-box" hidden>
+                <p class="gemini-key-title">Gemini API 키 설정</p>
+                <div class="gemini-key-row">
+                  <input id="gemini-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="API 키를 붙여넣어 주세요" aria-label="Gemini API 키" aria-describedby="gemini-key-note">
+                  <button type="button" class="button ghost-light" id="gemini-key-save">저장</button>
+                  <button type="button" class="text-action" id="gemini-key-clear" hidden>키 지우기</button>
+                </div>
+                <p class="small gemini-key-note" id="gemini-key-note">키는 이 브라우저에만 저장되고 쇼룸 서버로 전송되지 않아요. 구글 AI 스튜디오에서 발급한 키를 넣어 주세요.</p>
+              </div>
+              <label class="consent"><input id="ai-photo-consent" type="checkbox" aria-describedby="ai-photo-policy"> <span id="ai-consent-text">사진을 OpenAI에 보내 조명을 교체하는 데 동의합니다.</span></label>
               <button class="button gold studio-generate" id="show-ai-result" type="submit">AI 조명 이미지 만들기 <span aria-hidden="true">↗</span></button>
               <p class="small feedback" id="ai-status" role="status"></p>
               <details class="photo-policy">
                 <summary>사진 사용 안내</summary>
-                <p id="ai-photo-policy">스튜디오는 원본과 결과를 파일로 보관하지 않습니다. OpenAI는 오남용 감지를 위해 데이터를 최대 30일 보관할 수 있습니다. 사진을 지우거나 페이지를 닫으면 화면에서 원본과 결과가 사라집니다.</p>
+                <p id="ai-photo-policy">스튜디오는 원본과 결과를 파일로 보관하지 않습니다. 사진을 보내는 AI 서비스(OpenAI 또는 Google Gemini)는 오남용 감지를 위해 데이터를 일정 기간 보관할 수 있습니다. 사진을 지우거나 페이지를 닫으면 화면에서 원본과 결과가 사라집니다.</p>
                 <p>설치 예상 이미지는 참고용입니다. 실제 크기, 밝기와 설치 가능 여부는 매장에서 확인해 주세요.</p>
               </details>
             </div>
             <p class="small" id="ai-availability" role="status">AI 스튜디오 연결을 확인하고 있어요.</p>
             <p class="small" id="ai-local-help" hidden>같은 폴더의 <strong>AI-초기화-후-실행.cmd</strong>를 실행하면 AI 스튜디오가 열립니다.</p>
+            <p class="small" id="ai-key-help" hidden>AI 이미지는 <strong>Gemini API 키</strong>를 저장한 뒤에 만들 수 있어요. 키는 브라우저에만 남습니다.</p>
           </div>
         </form>
       </div>
