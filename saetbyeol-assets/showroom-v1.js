@@ -583,10 +583,10 @@
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + geminiModels[index] + ':generateContent?key=' + encodeURIComponent(key);
       let response;
       try {
-        const timeout = AbortSignal.timeout(150_000);
+        const timeout = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(150_000) : null;
         response = await fetch(url, {
           method:'POST', headers:{ 'Content-Type':'application/json' }, body,
-          signal:AbortSignal.any ? AbortSignal.any([signal, timeout]) : signal
+          signal:timeout && AbortSignal.any ? AbortSignal.any([signal, timeout]) : signal
         });
       } catch (error) {
         if (signal.aborted) throw error;
