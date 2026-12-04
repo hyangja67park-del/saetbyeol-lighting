@@ -162,6 +162,8 @@ select,textarea{width:100%;color:var(--ink);background:var(--paper);border:1px s
 .gemini-key-row .button{flex:none}
 .gemini-key-note{margin-top:.45rem;font-size:14px;line-height:1.5;color:#cfc3b2}
 .gemini-key-note[data-saved="true"]{color:#e8d6b4}
+.gemini-key-issue{margin-top:.2rem;font-size:14px}
+.gemini-key-issue a{color:#f0cea8;text-underline-offset:.2em}
 #ai-key-help{margin-top:.35rem;color:#e5d3b3}
 .consent input{accent-color:var(--amber);width:19px;height:19px;flex:none;margin:.12rem 0 0}
 .feedback,#copy-status{margin:.6rem 0 0}

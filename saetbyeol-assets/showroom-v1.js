@@ -583,9 +583,10 @@
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + geminiModels[index] + ':generateContent?key=' + encodeURIComponent(key);
       let response;
       try {
+        const timeout = AbortSignal.timeout(150_000);
         response = await fetch(url, {
           method:'POST', headers:{ 'Content-Type':'application/json' }, body,
-          signal:AbortSignal.any([signal, AbortSignal.timeout(150_000)])
+          signal:AbortSignal.any ? AbortSignal.any([signal, timeout]) : signal
         });
       } catch (error) {
         if (signal.aborted) throw error;
@@ -631,15 +632,15 @@
       if (!tablePicker.hidden) tableJump.click();
       return;
     }
-    if (!aiConsent.checked) {
-      aiStatus.textContent = '사진 전송 안내를 확인하고 동의해 주세요.';
-      aiConsent.focus();
-      return;
-    }
     if (studioMode === 'browser' && !storedKey()) {
       aiStatus.textContent = 'Gemini API 키를 먼저 저장해 주세요.';
       geminiKeyBox.hidden = false;
       keyInput.focus();
+      return;
+    }
+    if (!aiConsent.checked) {
+      aiStatus.textContent = '사진 전송 안내를 확인하고 동의해 주세요.';
+      aiConsent.focus();
       return;
     }
     const product = productById.get(studioProduct.value);
