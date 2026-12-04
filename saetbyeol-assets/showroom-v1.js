@@ -215,11 +215,11 @@
   const viewSwitch = get('studio-view-switch');
   const viewOriginal = get('view-original');
   const viewAI = get('view-ai');
-  const geminiKeyBox = get('gemini-key-box');
-  const keyInput = get('gemini-key-input');
-  const keySave = get('gemini-key-save');
-  const keyClear = get('gemini-key-clear');
-  const keyNote = get('gemini-key-note');
+  const keyBox = get('ai-key-box');
+  const keyInput = get('ai-key-input');
+  const keySave = get('ai-key-save');
+  const keyClear = get('ai-key-clear');
+  const keyNote = get('ai-key-note');
   const keyHelp = get('ai-key-help');
   const consentText = get('ai-consent-text');
   let studioMode = 'none';
@@ -441,43 +441,81 @@
     return { photo, guide:await canvasToBlob(canvas, .92) };
   }
 
-  const GEMINI_KEY_STORAGE = 'saetbyeol_gemini_api_key';
+  const AI_KEY_STORAGE = 'saetbyeol_ai_api_key';
+  const LEGACY_GEMINI_KEY_STORAGE = 'saetbyeol_gemini_api_key';
   const geminiModels = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
+  const openaiModels = ['gpt-image-2.6-flare', 'gpt-image-1']; // showroom-server.cjs와 같은 순서로 시도
+  const openaiEditsURL = 'https://api.openai.com/v1/images/edits';
   const referenceCache = new Map();
   let memoryKey = '';
 
+  function readStored(name) {
+    try { return (localStorage.getItem(name) || '').trim(); }
+    catch { return ''; }
+  }
+  function keyProvider(key) {
+    return /^sk-/.test(key) ? 'openai' : 'gemini';
+  }
+  function providerName(provider) {
+    return provider === 'openai' ? 'OpenAI' : 'Google Gemini';
+  }
   function storedKey() {
-    try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim() || memoryKey; }
-    catch { return memoryKey; }
+    const saved = readStored(AI_KEY_STORAGE);
+    if (saved) return saved;
+    const legacy = readStored(LEGACY_GEMINI_KEY_STORAGE);
+    if (legacy) {
+      saveKey(legacy);
+      return legacy;
+    }
+    return memoryKey;
   }
   function saveKey(value) {
     memoryKey = value;
     try {
-      if (value) localStorage.setItem(GEMINI_KEY_STORAGE, value);
-      else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      if (value) localStorage.setItem(AI_KEY_STORAGE, value);
+      else localStorage.removeItem(AI_KEY_STORAGE);
+      localStorage.removeItem(LEGACY_GEMINI_KEY_STORAGE);
       return true;
     } catch { return false; }
+  }
+  function updateConsentText() {
+    if (studioMode !== 'browser') {
+      consentText.textContent = '사진을 OpenAI에 보내 조명을 교체하는 데 동의합니다.';
+      return;
+    }
+    const key = storedKey();
+    const provider = key ? keyProvider(key) : 'openai';
+    consentText.textContent = '사진을 ' + providerName(provider) + '에 보내 조명을 교체하는 데 동의합니다.';
   }
   function refreshKeyUI() {
     const key = storedKey();
     if (keyInput.value !== key) keyInput.value = key;
     keyClear.hidden = !key;
     keyNote.dataset.saved = String(Boolean(key));
-    keyNote.textContent = key
-      ? '키가 이 브라우저에 저장되어 있어요. AI 조명 이미지 만들기를 누르면 바로 생성해요.'
-      : '키는 이 브라우저에만 저장되고 쇼룸 서버로 전송되지 않아요. 구글 AI 스튜디오에서 발급한 키를 붙여넣어 주세요.';
+    if (!key) {
+      keyNote.textContent = '키는 이 브라우저에만 저장되고 쇼룸 서버로 전송되지 않아요. OpenAI(sk-…) 또는 구글 AI 스튜디오의 Gemini 키를 붙여넣어 주세요.';
+    } else if (!/^sk-/.test(key) && !/^AIza/.test(key)) {
+      keyNote.textContent = '키 형식을 알아보지 못했어요. Gemini 키로 시도해요. OpenAI 키는 sk-로 시작합니다.';
+    } else if (keyProvider(key) === 'openai') {
+      keyNote.textContent = 'OpenAI 키가 이 브라우저에 저장되어 있어요. AI 조명 이미지 만들기를 누르면 OpenAI로 바로 생성해요.';
+    } else {
+      keyNote.textContent = 'Gemini 키가 이 브라우저에 저장되어 있어요. AI 조명 이미지 만들기를 누르면 Google Gemini로 바로 생성해요.';
+    }
     keyHelp.hidden = Boolean(key) || studioMode !== 'browser';
+    updateConsentText();
   }
   keySave.addEventListener('click', () => {
     const value = keyInput.value.trim();
     if (!value) {
-      aiStatus.textContent = 'Gemini API 키를 입력해 주세요.';
+      aiStatus.textContent = 'AI API 키(OpenAI 또는 Gemini)를 입력해 주세요.';
       keyInput.focus();
       return;
     }
     saveKey(value);
     refreshKeyUI();
-    aiStatus.textContent = 'Gemini API 키를 저장했어요. 이제 AI 조명 이미지를 만들 수 있어요.';
+    aiStatus.textContent = keyProvider(value) === 'openai'
+      ? 'OpenAI API 키를 저장했어요. 이제 AI 조명 이미지를 만들 수 있어요.'
+      : 'Gemini API 키를 저장했어요. 이제 AI 조명 이미지를 만들 수 있어요.';
   });
   keyClear.addEventListener('click', () => {
     saveKey('');
@@ -560,6 +598,92 @@
     return 'AI 조명 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.';
   }
 
+  function openaiErrorMessage(status, code, message) {
+    const text = String(code || '') + ' ' + String(message || '');
+    if (status === 401) {
+      return 'OpenAI가 이 API 키를 인증하지 못했어요. 키를 다시 확인하고 저장해 주세요.';
+    }
+    if (status === 403) {
+      return '이 키로는 OpenAI 이미지 편집을 쓸 수 없어요. 프로젝트의 모델 권한과 조직 인증을 확인해 주세요.';
+    }
+    if (status === 404) {
+      return 'OpenAI에서 이미지 편집 모델을 찾지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    }
+    if (status === 429) {
+      if (/quota|billing|credit|balance|insufficient|payment/i.test(text)) {
+        return 'OpenAI 크레딧이 부족해요. OpenAI 결제·잔액(Billing)을 확인해 주세요.';
+      }
+      return 'OpenAI 요청 한도에 걸렸어요. 잠시 뒤 다시 시도해 주세요.';
+    }
+    if (status === 400) {
+      if (/safety|moderation|policy|content/i.test(text)) {
+        return '이 사진은 OpenAI 안전 정책상 편집할 수 없어요. 다른 사진으로 시도해 주세요.';
+      }
+      if (/image|format|size|mime/i.test(text)) {
+        return 'OpenAI가 이 사진 형식을 받지 않았어요. JPG 사진으로 다시 시도해 주세요.';
+      }
+      return 'OpenAI가 요청을 처리하지 못했어요. 사진과 설정을 바꿔 다시 시도해 주세요.';
+    }
+    if (status >= 500) return 'OpenAI 서버가 잠시 응답하지 않아요. 잠시 뒤 다시 시도해 주세요.';
+    return 'OpenAI로 AI 조명 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
+
+  function modelUnavailable(status, message) {
+    return (status === 404 || status === 400) && /model/i.test(String(message || ''))
+      && /(not|does not|unrecognized|unknown|invalid|no access)/i.test(String(message || ''));
+  }
+
+  async function openaiEdit({ photo, guide, product, tone, alignment, signal }) {
+    const key = storedKey();
+    if (!key) throw new Error('AI API 키를 먼저 저장해 주세요.');
+    const reference = await referenceJpeg(product);
+    let fallbackMessage = '';
+    for (let index = 0; index < openaiModels.length; index++) {
+      const form = new FormData();
+      form.set('model', openaiModels[index]);
+      form.set('prompt', studioPrompt(product, tone, alignment, Boolean(guide)));
+      form.set('quality', 'medium');
+      form.set('size', 'auto');
+      form.set('output_format', 'jpeg');
+      form.append('image[]', photo, 'room.jpg');
+      form.append('image[]', reference, 'fixture.jpg');
+      if (guide) form.append('image[]', guide, 'table-guide.jpg');
+      let response;
+      try {
+        const timeout = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(180_000) : null;
+        response = await fetch(openaiEditsURL, {
+          method:'POST', headers:{ Authorization:'Bearer ' + key }, body:form,
+          signal:timeout && AbortSignal.any ? AbortSignal.any([signal, timeout]) : signal
+        });
+      } catch (error) {
+        if (signal.aborted) throw error;
+        throw new Error(error.name === 'TimeoutError'
+          ? 'OpenAI 편집에 시간이 오래 걸려 중단했어요. 잠시 뒤 다시 시도해 주세요.'
+          : 'OpenAI API에 연결하지 못했어요. 인터넷 연결과 API 키를 확인해 주세요.');
+      }
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        fallbackMessage = openaiErrorMessage(response.status, data?.error?.code, data?.error?.message);
+        if (modelUnavailable(response.status, data?.error?.message) && index < openaiModels.length - 1) continue;
+        throw new Error(fallbackMessage);
+      }
+      const item = data?.data?.[0];
+      if (item?.b64_json) {
+        const binary = atob(item.b64_json);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new Blob([bytes], { type:'image/jpeg' });
+      }
+      if (item?.url) {
+        const image = await fetch(item.url).catch(() => null);
+        if (image?.ok) return await image.blob();
+        throw new Error('OpenAI가 만든 이미지를 내려받지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      }
+      throw new Error('OpenAI가 이미지를 보내주지 않았어요. 다른 사진으로 다시 시도해 주세요.');
+    }
+    throw new Error(fallbackMessage || 'OpenAI로 AI 조명 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+  }
+
   async function geminiEdit({ photo, guide, product, tone, alignment, signal }) {
     const key = storedKey();
     if (!key) throw new Error('Gemini API 키를 먼저 저장해 주세요.');
@@ -633,8 +757,8 @@
       return;
     }
     if (studioMode === 'browser' && !storedKey()) {
-      aiStatus.textContent = 'Gemini API 키를 먼저 저장해 주세요.';
-      geminiKeyBox.hidden = false;
+      aiStatus.textContent = 'AI API 키(OpenAI 또는 Gemini)를 먼저 저장해 주세요.';
+      keyBox.hidden = false;
       keyInput.focus();
       return;
     }
@@ -677,6 +801,10 @@
           throw new Error(failure?.error || 'AI 편집을 완료하지 못했어요.');
         }
         resultBlob = await response.blob();
+      } else if (keyProvider(storedKey()) === 'openai') {
+        resultBlob = await openaiEdit({
+          photo:captured.photo, guide:captured.guide, product, tone, alignment, signal:request.signal
+        });
       } else {
         resultBlob = await geminiEdit({
           photo:captured.photo, guide:captured.guide, product, tone, alignment, signal:request.signal
@@ -720,10 +848,8 @@
     tableGuideSupported = true;
     get('ai-availability').hidden = true;
     get('ai-local-help').hidden = true;
-    geminiKeyBox.hidden = mode !== 'browser';
-    consentText.textContent = mode === 'browser'
-      ? '사진을 Google Gemini에 보내 조명을 교체하는 데 동의합니다.'
-      : '사진을 OpenAI에 보내 조명을 교체하는 데 동의합니다.';
+    keyBox.hidden = mode !== 'browser';
+    updateConsentText();
     if (mode === 'browser') refreshKeyUI();
     updateTableGuide();
   }

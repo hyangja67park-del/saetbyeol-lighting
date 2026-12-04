@@ -154,16 +154,17 @@ select,textarea{width:100%;color:var(--ink);background:var(--paper);border:1px s
 #ai-availability{margin-top:.8rem}
 #ai-local-help{margin-top:.35rem}
 .consent{display:flex;align-items:start;gap:.55rem;margin:.7rem 0 .65rem;color:#f0e6d8;font-size:16px;line-height:1.45}
-.gemini-key{margin:.9rem 0 .2rem;padding:.7rem .8rem;background:#1f241f;border:1px solid #b89b7259}
-.gemini-key-title{font-size:15px;font-weight:720;color:#f0dec7;margin-bottom:.45rem}
-.gemini-key-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
-.gemini-key-row input{flex:1 1 11rem;min-width:0;min-height:42px;padding:.4rem .55rem;background:#20251f;color:var(--ivory);border:1px solid #807565;border-radius:0;font-size:16px}
-.gemini-key-row input::placeholder{color:#a99d8c}
-.gemini-key-row .button{flex:none}
-.gemini-key-note{margin-top:.45rem;font-size:14px;line-height:1.5;color:#cfc3b2}
-.gemini-key-note[data-saved="true"]{color:#e8d6b4}
-.gemini-key-issue{margin-top:.2rem;font-size:14px}
-.gemini-key-issue a{color:#f0cea8;text-underline-offset:.2em}
+.ai-key{margin:.9rem 0 .2rem;padding:.7rem .8rem;background:#1f241f;border:1px solid #b89b7259}
+.ai-key-title{font-size:15px;font-weight:720;color:#f0dec7;margin-bottom:.45rem}
+.ai-key-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.ai-key-row input{flex:1 1 11rem;min-width:0;min-height:42px;padding:.4rem .55rem;background:#20251f;color:var(--ivory);border:1px solid #807565;border-radius:0;font-size:16px}
+.ai-key-row input::placeholder{color:#a99d8c}
+.ai-key-row .button{flex:none}
+.ai-key-note{margin-top:.45rem;font-size:14px;line-height:1.5;color:#cfc3b2}
+.ai-key-note[data-saved="true"]{color:#e8d6b4}
+.ai-key-note code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;padding:0 .18em;background:#2a302a;color:#f0cea8}
+.ai-key-issue{margin-top:.2rem;font-size:14px}
+.ai-key-issue a{color:#f0cea8;text-underline-offset:.2em}
 #ai-key-help{margin-top:.35rem;color:#e5d3b3}
 .consent input{accent-color:var(--amber);width:19px;height:19px;flex:none;margin:.12rem 0 0}
 .feedback,#copy-status{margin:.6rem 0 0}

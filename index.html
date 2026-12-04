@@ -158,15 +158,15 @@
                 </select></label>
               </div>
               <button type="button" class="text-action" id="ai-table-jump" hidden>사진에서 식탁 기준선 표시</button>
-              <div class="gemini-key" id="gemini-key-box" hidden>
-                <p class="gemini-key-title">Gemini API 키 설정</p>
-                <div class="gemini-key-row">
-                  <input id="gemini-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="API 키를 붙여넣어 주세요" aria-label="Gemini API 키" aria-describedby="gemini-key-note">
-                  <button type="button" class="button ghost-light" id="gemini-key-save">저장</button>
-                  <button type="button" class="text-action" id="gemini-key-clear" hidden>키 지우기</button>
+              <div class="ai-key" id="ai-key-box" hidden>
+                <p class="ai-key-title">AI API 키 설정 (OpenAI · Gemini)</p>
+                <div class="ai-key-row">
+                  <input id="ai-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="OpenAI sk-… 또는 Gemini 키" aria-label="AI API 키 (OpenAI 또는 Gemini)" aria-describedby="ai-key-note">
+                  <button type="button" class="button ghost-light" id="ai-key-save">저장</button>
+                  <button type="button" class="text-action" id="ai-key-clear" hidden>키 지우기</button>
                 </div>
-                <p class="small gemini-key-note" id="gemini-key-note">키는 이 브라우저에만 저장되고 쇼룸 서버로 전송되지 않아요. 구글 AI 스튜디오에서 발급한 키를 넣어 주세요.</p>
-                <p class="small gemini-key-issue"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">구글 AI 스튜디오에서 키 발급받기 ↗</a></p>
+                <p class="small ai-key-note" id="ai-key-note">키는 이 브라우저에만 저장되고 쇼룸 서버로 전송되지 않아요. OpenAI(<code>sk-…</code>) 또는 구글 AI 스튜디오의 Gemini 키를 넣어 주세요.</p>
+                <p class="small ai-key-issue"><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI API 키 발급받기 ↗</a> · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">구글 AI 스튜디오에서 키 발급받기 ↗</a></p>
               </div>
               <label class="consent"><input id="ai-photo-consent" type="checkbox" aria-describedby="ai-photo-policy"> <span id="ai-consent-text">사진을 OpenAI에 보내 조명을 교체하는 데 동의합니다.</span></label>
               <button class="button gold studio-generate" id="show-ai-result" type="submit">AI 조명 이미지 만들기 <span aria-hidden="true">↗</span></button>
@@ -179,7 +179,7 @@
             </div>
             <p class="small" id="ai-availability" role="status">AI 스튜디오 연결을 확인하고 있어요.</p>
             <p class="small" id="ai-local-help" hidden>같은 폴더의 <strong>AI-초기화-후-실행.cmd</strong>를 실행하면 AI 스튜디오가 열립니다.</p>
-            <p class="small" id="ai-key-help" hidden>AI 이미지는 <strong>Gemini API 키</strong>를 저장한 뒤에 만들 수 있어요. 키는 브라우저에만 남습니다.</p>
+            <p class="small" id="ai-key-help" hidden>AI 이미지는 <strong>OpenAI(sk-…) 또는 Gemini API 키</strong>를 저장한 뒤에 만들 수 있어요. 키는 브라우저에만 남습니다.</p>
           </div>
         </form>
       </div>
