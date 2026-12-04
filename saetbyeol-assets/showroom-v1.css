@@ -162,6 +162,8 @@ select,textarea{width:100%;color:var(--ink);background:var(--paper);border:1px s
 .ai-key-row .button{flex:none}
 .ai-key-note{margin-top:.45rem;font-size:14px;line-height:1.5;color:#cfc3b2}
 .ai-key-note[data-saved="true"]{color:#e8d6b4}
+.ai-key-tools{display:flex;align-items:center;gap:.1rem .9rem;flex-wrap:wrap;margin-top:.15rem}
+.ai-key-tools .text-action{min-height:40px;font-size:15px;color:var(--amber);text-underline-offset:.2em;text-decoration:underline}
 .ai-key-note code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;padding:0 .18em;background:#2a302a;color:#f0cea8}
 .ai-key-issue{margin-top:.2rem;font-size:14px}
 .ai-key-issue a{color:#f0cea8;text-underline-offset:.2em}

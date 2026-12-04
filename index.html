@@ -6,9 +6,9 @@
   <meta name="description" content="용산전자상가 20년, 남양주 10여 년. 샛별조명 온라인 쇼룸에서 공간별 조명과 설치 전후를 비교하고 상담하세요.">
   <meta name="theme-color" content="#1C201D">
   <title>샛별조명 | 빛이 바뀌면, 일상이 달라진다</title>
-  <link rel="stylesheet" href="saetbyeol-assets/showroom-v1.css">
-  <script defer src="saetbyeol-assets/catalog-v1.js"></script>
-  <script defer src="saetbyeol-assets/showroom-v1.js"></script>
+  <link rel="stylesheet" href="saetbyeol-assets/showroom-v1.css?v=20261204">
+  <script defer src="saetbyeol-assets/catalog-v1.js?v=20261204"></script>
+  <script defer src="saetbyeol-assets/showroom-v1.js?v=20261204"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
@@ -161,8 +161,12 @@
               <div class="ai-key" id="ai-key-box" hidden>
                 <p class="ai-key-title">AI API 키 설정 (OpenAI · Gemini)</p>
                 <div class="ai-key-row">
-                  <input id="ai-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="OpenAI sk-… 또는 Gemini 키" aria-label="AI API 키 (OpenAI 또는 Gemini)" aria-describedby="ai-key-note">
+                  <input id="ai-key-input" type="password" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="OpenAI sk-… 또는 Gemini 키" aria-label="AI API 키 (OpenAI 또는 Gemini)" aria-describedby="ai-key-note">
                   <button type="button" class="button ghost-light" id="ai-key-save">저장</button>
+                </div>
+                <div class="ai-key-tools">
+                  <button type="button" class="text-action" id="ai-key-paste">클립보드에서 붙여넣기</button>
+                  <button type="button" class="text-action" id="ai-key-reveal" aria-pressed="false">키 보기</button>
                   <button type="button" class="text-action" id="ai-key-clear" hidden>키 지우기</button>
                 </div>
                 <p class="small ai-key-note" id="ai-key-note">키는 이 브라우저에만 저장되고 쇼룸 서버로 전송되지 않아요. OpenAI(<code>sk-…</code>) 또는 구글 AI 스튜디오의 Gemini 키를 넣어 주세요.</p>

@@ -219,6 +219,8 @@
   const keyInput = get('ai-key-input');
   const keySave = get('ai-key-save');
   const keyClear = get('ai-key-clear');
+  const keyPaste = get('ai-key-paste');
+  const keyReveal = get('ai-key-reveal');
   const keyNote = get('ai-key-note');
   const keyHelp = get('ai-key-help');
   const consentText = get('ai-consent-text');
@@ -522,6 +524,31 @@
     refreshKeyUI();
     resetAIResult();
     aiStatus.textContent = '저장된 API 키를 지웠어요.';
+  });
+  keyPaste.addEventListener('click', async () => {
+    let text = '';
+    try {
+      text = (await navigator.clipboard.readText()).trim();
+    } catch {
+      keyInput.focus();
+      aiStatus.textContent = '브라우저가 붙여넣기를 허용하지 않았어요. 키 칸을 길게 눌러 직접 붙여넣어 주세요.';
+      return;
+    }
+    if (!text) {
+      keyInput.focus();
+      aiStatus.textContent = '클립보드에 복사된 내용이 없어요. 키를 복사한 뒤 다시 눌러 주세요.';
+      return;
+    }
+    keyInput.value = text;
+    keyInput.focus();
+    aiStatus.textContent = (keyProvider(text) === 'openai' ? 'OpenAI 키를' : '키를')
+      + ' 붙여넣었어요. 옆의 저장을 눌러 주세요.';
+  });
+  keyReveal.addEventListener('click', () => {
+    const show = keyInput.type === 'password';
+    keyInput.type = show ? 'text' : 'password';
+    keyReveal.setAttribute('aria-pressed', String(show));
+    keyReveal.textContent = show ? '키 가리기' : '키 보기';
   });
   keyInput.addEventListener('keydown', event => {
     if (event.key === 'Enter') { event.preventDefault(); keySave.click(); }
