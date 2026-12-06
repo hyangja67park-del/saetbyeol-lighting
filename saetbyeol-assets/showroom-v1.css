@@ -215,9 +215,9 @@ select,textarea{width:100%;color:var(--ink);background:var(--paper);border:1px s
 .owner-tools-head>p:not(.eyebrow){margin-top:.6rem;font-size:17px;max-width:52ch}
 .owner-tool-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:clamp(1.4rem,2.6vw,2.2rem) 0 0;padding:0;list-style:none;background:var(--line);border:1px solid var(--line)}
 .owner-tool-list li{display:flex;min-width:0;background:var(--paper)}
-.owner-tool{display:flex;align-items:flex-start;gap:.85rem;width:100%;padding:clamp(1rem,2vw,1.4rem);color:inherit;text-decoration:none;transition:background .2s ease}
+.owner-tool{display:flex;align-items:flex-start;gap:.85rem;width:100%;min-width:0;padding:clamp(1rem,2vw,1.4rem);color:inherit;text-decoration:none;transition:background .2s ease}
 .owner-tool:hover{background:#f1ebdf}
-.owner-tool-index{padding-top:.2rem;color:#8a7458;font:600 14px/1 var(--english);letter-spacing:.14em}
+.owner-tool-index{flex:none;padding-top:.2rem;color:#8a7458;font:600 14px/1 var(--english);letter-spacing:.14em;white-space:nowrap}
 .owner-tool-body{display:grid;gap:.35rem;flex:1 1 auto;min-width:0}
 .owner-tool-body strong{font-size:18px;font-weight:720;line-height:1.35;letter-spacing:-.02em}
 .owner-tool-body>span{color:var(--readable);font-size:15.5px;line-height:1.55}
