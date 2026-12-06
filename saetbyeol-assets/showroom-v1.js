@@ -938,4 +938,20 @@
     }, { threshold:.08 });
     document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
   }
+
+  // 링크나 즐겨찾기로 #주소를 열 때, 폰트와 사진이 늦게 자리를 잡아도 해당 섹션에 다시 맞춘다.
+  if (location.hash.length > 1) {
+    let hashTarget = null;
+    try { hashTarget = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (error) { hashTarget = null; }
+    if (hashTarget) {
+      const alignHashTarget = () => {
+        const root = document.documentElement;
+        const previous = root.style.scrollBehavior;
+        root.style.scrollBehavior = 'auto';
+        window.scrollTo(0, Math.max(0, hashTarget.getBoundingClientRect().top + window.scrollY - 19));
+        root.style.scrollBehavior = previous;
+      };
+      window.addEventListener('load', () => { alignHashTarget(); setTimeout(alignHashTarget, 400); }, { once:true });
+    }
+  }
 })();
