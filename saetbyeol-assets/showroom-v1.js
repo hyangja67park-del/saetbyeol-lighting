@@ -160,9 +160,8 @@
     const actions = make('div', 'actions');
     actions.append(dialogLink('이 공간 견적 문의', '#estimate', 'primary', () => setInquirySpace(space.id)));
     if (product) actions.append(dialogLink('스튜디오에서 선택', '#preview', 'outline', () => {
-      studioProduct.value = product.id;
+      studioProduct.value = studioValueFor(product);
       showProduct();
-      placementChanged();
     }));
     collectionDetail.replaceChildren(title, make('p', '', space.detail), figure, actions);
     collectionDialog.showModal();
@@ -172,12 +171,168 @@
     const product = productById.get(studioProduct.value);
     if (!product) return;
     const image = get('studio-product-image');
+    image.onerror = null;
     image.src = product.photo;
     image.alt = product.caption;
     image.hidden = false;
     get('studio-product-caption').textContent = product.caption;
+    if (product.fallback) {
+      // 사이트에 내려둔 사진이 아직 없으면 드라이브 주소로 한 번 더 시도합니다.
+      image.onerror = () => {
+        image.onerror = null;
+        if (image.src !== product.fallback) image.src = product.fallback;
+      };
+    }
   }
   showProduct();
+
+  // ── 매장 상품 DB(구글 시트) 연동 ───────────────────────────────────────────
+  // 시트의 '주문 가능 여부'가 '주문 가능'이고 사진 링크가 있는 상품만 조명 목록에 넣습니다.
+  // 시트를 읽지 못하면 위의 정적 조명 4개가 그대로 남아 안전하게 동작합니다.
+  const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1mWqyYMr-lxDnEUuuYr2I1wbhVv4P-0rykymbi8C2X7g/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('상품 DB');
+  const PHOTO_MANIFEST = 'saetbyeol-assets/product-photos.json';
+  const drivePhoto = id => 'https://lh3.googleusercontent.com/d/' + id + '=w1200';
+  const productSource = get('product-source');
+  const categoryOrder = ['펜던트', '천장등', '라인 조명', '샹들리에'];
+  const categorySpace = { '펜던트':'dining', '천장등':'living', '라인 조명':'hall', '샹들리에':'commercial' };
+  let liveProducts = [];
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [];
+    let field = '';
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const letter = text[i];
+      if (quoted) {
+        if (letter === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+        } else field += letter;
+      } else if (letter === '"') quoted = true;
+      else if (letter === ',') { row.push(field); field = ''; }
+      else if (letter === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else if (letter !== '\r') field += letter;
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  function driveFileId(value) {
+    const text = String(value || '').trim();
+    const match = /\/file\/d\/([A-Za-z0-9_-]{20,})/.exec(text)
+      || /[?&]id=([A-Za-z0-9_-]{20,})/.exec(text)
+      || /^([A-Za-z0-9_-]{25,})$/.exec(text);
+    return match ? match[1] : '';
+  }
+
+  function sheetProductsFrom(text, photos) {
+    const rows = parseCsv(text);
+    const headerAt = rows.findIndex(row => row.some(cell => cell.replace(/\s+/g, '') === '상품번호'));
+    if (headerAt < 0) return [];
+    const header = rows[headerAt].map(cell => cell.replace(/\s+/g, '').toLowerCase());
+    const column = (...names) => {
+      for (const name of names) {
+        const key = name.replace(/\s+/g, '').toLowerCase();
+        const exact = header.findIndex(cell => cell === key);
+        if (exact >= 0) return exact;
+        // 머리글에 안내 문구가 붙어 있는 열(예: '카탈로그 후보 44개 판매가격')은 이름이 거의 같은 열만 인정합니다.
+        let best = -1;
+        header.forEach((cell, at) => {
+          if (!cell.includes(key) || cell.length > key.length + 12) return;
+          if (best < 0 || cell.length < header[best].length) best = at;
+        });
+        if (best >= 0) return best;
+      }
+      return -1;
+    };
+    const numberAt = column('상품번호');
+    const nameAt = column('상품명');
+    const categoryAt = column('카테고리');
+    const priceAt = column('판매가격');
+    const orderAt = column('주문가능여부');
+    const photoPicks = [column('대표이미지링크'), column('실물원본url'), column('보조이미지링크'), column('공간연출이미지링크'), column('사진링크')]
+      .filter(at => at >= 0);
+    if (numberAt < 0 || nameAt < 0 || orderAt < 0 || !photoPicks.length) return [];
+    const list = [];
+    const seen = new Set();
+    for (const row of rows.slice(headerAt + 1)) {
+      if ((row[orderAt] || '').replace(/\s+/g, '') !== '주문가능') continue;
+      const id = (row[numberAt] || '').replace(/\s+/g, '');
+      const name = (row[nameAt] || '').trim();
+      if (!id || !name || seen.has(id)) continue;
+      let fileId = '';
+      for (const at of photoPicks) { fileId = driveFileId(row[at]); if (fileId) break; }
+      if (!fileId) continue;
+      seen.add(id);
+      const category = (row[categoryAt] || '').trim();
+      const price = (row[priceAt] || '').replace(/\s+/g, '');
+      const drive = drivePhoto(fileId);
+      const local = photos[fileId] || '';
+      const photo = local || drive;
+      list.push({
+        id, name, category, price, live:true, photo, reference:photo, fallback:local ? drive : '',
+        space: categorySpace[category] || 'living',
+        caption: [category, price].filter(Boolean).join(' · ') + ' · 주문 가능'
+      });
+    }
+    return list;
+  }
+
+  function applySheetProducts(list) {
+    liveProducts = list;
+    const groups = new Map();
+    for (const product of list) {
+      productById.set(product.id, product);
+      const key = product.category || '기타';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(product);
+    }
+    const rank = key => { const at = categoryOrder.indexOf(key); return at < 0 ? categoryOrder.length : at; };
+    const nodes = [...groups.keys()]
+      .sort((a, b) => rank(a) - rank(b))
+      .map(key => {
+        const group = document.createElement('optgroup');
+        group.label = key;
+        group.append(...groups.get(key).map(product => option(product.id, product.name)));
+        return group;
+      });
+    studioProduct.replaceChildren(...nodes);
+    showProduct();
+    resetAIResult();
+    if (productSource) productSource.textContent = '매장 상품 DB에서 주문 가능한 조명 ' + list.length + '개를 불러왔어요.';
+  }
+
+  function studioValueFor(product) {
+    if (studioProduct.querySelector('option[value="' + product.id + '"]')) return product.id;
+    const sameSpace = liveProducts.find(item => item.space === product.space);
+    return sameSpace ? sameSpace.id : product.id;
+  }
+
+  async function loadSheetProducts() {
+    if (!productSource) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const [csv, manifest] = await Promise.all([
+        fetch(SHEET_CSV, { cache:'no-store', signal:controller.signal }).then(response => {
+          if (!response.ok) throw new Error('sheet ' + response.status);
+          return response.text();
+        }),
+        fetch(PHOTO_MANIFEST, { cache:'no-store' })
+          .then(response => response.ok ? response.json() : {})
+          .catch(() => ({}))
+      ]);
+      const list = sheetProductsFrom(csv, (manifest && manifest.photos) || {});
+      if (!list.length) throw new Error('no products');
+      applySheetProducts(list);
+    } catch (error) {
+      console.warn('[sheet] ' + (error && error.message || error));
+      productSource.textContent = '매장 상품 목록을 불러오지 못해 예시 조명을 보여드려요.';
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  loadSheetProducts();
 
   const studioForm = get('studio-form');
   // 휴대폰 하단 고정 메뉴가 AI 스튜디오 입력 칸을 덮지 않게, 스튜디오가 화면에 오면 메뉴를 감춥니다.
@@ -549,10 +704,12 @@
     if (event.key === 'Enter') { event.preventDefault(); keySave.click(); }
   });
 
-  function loadImage(src) {
+  function loadImage(src, remote) {
     return new Promise((resolve, reject) => {
       const image = new Image();
       image.decoding = 'async';
+      // 구글 드라이브 사진은 CORS 헤더가 열려 있어 anonymous로 받아야 캔버스에 그려 AI에 넘길 수 있습니다.
+      if (remote) image.crossOrigin = 'anonymous';
       image.onload = () => resolve(image);
       image.onerror = () => reject(new Error('제품 사진을 불러오지 못했어요.'));
       image.src = src;
@@ -561,7 +718,14 @@
 
   async function referenceJpeg(product) {
     if (referenceCache.has(product.id)) return referenceCache.get(product.id);
-    const image = await loadImage('saetbyeol-photos/placement/' + product.id + '.webp');
+    const source = product.reference || ('saetbyeol-photos/placement/' + product.id + '.webp');
+    const external = /^https?:/i.test(source);
+    let image;
+    try {
+      image = await loadImage(source, external);
+    } catch {
+      throw new Error('선택한 조명 사진을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+    }
     const scale = Math.min(1, 720 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
@@ -569,8 +733,13 @@
     const context = canvas.getContext('2d', { alpha:false });
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await canvasToBlob(canvas, .9);
+    let blob;
+    try {
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      blob = await canvasToBlob(canvas, .9);
+    } catch {
+      throw new Error('선택한 조명 사진을 AI에 보낼 수 없어요. 다른 조명으로 시도해 주세요.');
+    }
     referenceCache.set(product.id, blob);
     return blob;
   }
@@ -792,6 +961,16 @@
     const product = productById.get(studioProduct.value);
     const tone = toneById.get(studioTone.value);
     if (!product || !tone || aiRequest) return;
+    // 매장 상품 DB에서 불러온 조명은 이 컴퓨터의 AI 서버가 사진을 갖고 있지 않아 브라우저 키로 만듭니다.
+    const useServer = studioMode === 'server' && !product.live;
+    if (!useServer && !storedKey()) {
+      aiStatus.textContent = studioMode === 'server'
+        ? '이 조명은 매장 상품 DB에서 불러와 이 컴퓨터의 AI 서버가 사진을 알지 못해요. AI API 키를 저장하면 브라우저에서 바로 만들 수 있어요.'
+        : 'AI API 키(OpenAI 또는 Gemini)를 먼저 저장해 주세요.';
+      keyBox.hidden = false;
+      keyInput.focus();
+      return;
+    }
     const points = alignment === 'table' ? tablePoints : [];
     resetAIResult();
     const request = new AbortController();
@@ -803,7 +982,7 @@
       const captured = await captureRoom(points);
       if (request.signal.aborted) return;
       let resultBlob;
-      if (studioMode === 'server') {
+      if (useServer) {
         const settings = new URLSearchParams({ product:product.id, tone:tone.id, alignment });
         let body;
         if (captured.guide) {
