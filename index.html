@@ -77,9 +77,9 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="saetbyeol-assets/showroom-v1.css?v=20261210b">
-  <script defer src="saetbyeol-assets/catalog-v1.js?v=20261204b"></script>
-  <script defer src="saetbyeol-assets/showroom-v1.js?v=20261206b"></script>
+  <link rel="stylesheet" href="saetbyeol-assets/showroom-v1.css?v=20261210c">
+  <script defer src="saetbyeol-assets/catalog-v1.js?v=20261210c"></script>
+  <script defer src="saetbyeol-assets/showroom-v1.js?v=20261210c"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
@@ -180,11 +180,22 @@
           <p class="eyebrow" lang="en">FIND YOUR LIGHT</p>
           <h2 id="temperature-title">빛의 온도가 공간의<br>감성을 결정합니다.</h2>
           <p>같은 식탁에서 세 가지 빛을 번갈아 보세요.</p>
-          <div id="tone-buttons" class="tone-options" role="group" aria-label="비교할 색온도"></div>
-          <p id="tone-description" class="tone-description" aria-live="polite"></p>
+          <div id="tone-buttons" class="tone-options" role="group" aria-label="비교할 색온도">
+            <input class="tone-input sr-only" type="radio" name="tone" id="tone-2700" value="2700" checked>
+            <label class="tone-option" for="tone-2700"><strong>2700K</strong><small>따뜻한 전구색</small></label>
+            <input class="tone-input sr-only" type="radio" name="tone" id="tone-4000" value="4000">
+            <label class="tone-option" for="tone-4000"><strong>4000K</strong><small>자연스러운 주백색</small></label>
+            <input class="tone-input sr-only" type="radio" name="tone" id="tone-6500" value="6500">
+            <label class="tone-option" for="tone-6500"><strong>6500K</strong><small>선명한 주광색</small></label>
+          </div>
+          <p id="tone-description" class="tone-description" aria-live="polite"><span class="tone-desc" data-tone="2700">노란 기가 도는 부드러운 빛. 식탁과 휴식 공간의 분위기를 따뜻하게 만듭니다.</span><span class="tone-desc" data-tone="4000">따뜻함과 선명함 사이의 흰빛. 음식이나 재료의 색을 보기 편한 중간 톤입니다.</span><span class="tone-desc" data-tone="6500">푸른 기가 살짝 도는 또렷한 흰빛. 밝은 인상을 원하는 공간에서 비교해 보세요.</span></p>
         </div>
         <figure class="tone-figure reveal">
-          <div class="tone-stage" id="tone-stage"></div>
+          <div class="tone-stage" id="tone-stage" role="img" aria-label="같은 식탁의 색온도 연출, 따뜻한 전구색 2700K">
+            <img src="saetbyeol-photos/hero-dining.jpg" alt="" width="1448" height="1086" data-tone="2700" aria-hidden="true">
+            <img src="saetbyeol-photos/hero-dining.jpg" alt="" width="1448" height="1086" data-tone="4000" aria-hidden="true" loading="lazy">
+            <img src="saetbyeol-photos/hero-dining.jpg" alt="" width="1448" height="1086" data-tone="6500" aria-hidden="true" loading="lazy">
+          </div>
           <figcaption class="caption">색온도를 비교하는 연출 이미지입니다.</figcaption>
         </figure>
       </div>
@@ -242,14 +253,23 @@
               </div>
             </div>
             <label class="field-label" for="studio-product">조명</label>
-            <select id="studio-product"></select>
+            <select id="studio-product">
+              <option value="dining-pendant">컬러 펜던트</option>
+              <option value="living-panel">사각 천장 조명</option>
+              <option value="bed-shade">4등 갓 조명</option>
+              <option value="hall-round">골드 링 조명</option>
+            </select>
             <figure class="product-selection" id="product-selection">
               <img id="studio-product-image" alt="" width="68" height="52" hidden>
               <figcaption id="studio-product-caption">제품 모델·판매 여부는 매장에 문의해 주세요.</figcaption>
             </figure>
             <div id="studio-ai" hidden>
               <div class="studio-options">
-                <label>색온도<select id="studio-tone"></select></label>
+                <label>색온도<select id="studio-tone">
+                  <option value="2700">2700K 전구색</option>
+                  <option value="4000">4000K 주백색</option>
+                  <option value="6500">6500K 주광색</option>
+                </select></label>
                 <label>설치 방향<select id="ai-alignment">
                   <option value="auto">자동 배치</option>
                   <option value="table">식탁과 나란히</option>
@@ -279,9 +299,10 @@
                 <p>설치 예상 이미지는 참고용입니다. 실제 크기, 밝기와 설치 가능 여부는 매장에서 확인해 주세요.</p>
               </details>
             </div>
-            <p class="small" id="ai-availability" role="status">AI 스튜디오 연결을 확인하고 있어요.</p>
+            <p class="small" id="ai-availability" role="status">AI 이미지는 OpenAI 또는 Gemini API 키를 넣으면 만들 수 있어요.</p>
             <p class="small" id="ai-local-help" hidden>같은 폴더의 <strong>AI-초기화-후-실행.cmd</strong>를 실행하면 AI 스튜디오가 열립니다.</p>
             <p class="small" id="ai-key-help" hidden>AI 이미지는 <strong>OpenAI(sk-…) 또는 Gemini API 키</strong>를 저장한 뒤에 만들 수 있어요. 키는 브라우저에만 남습니다.</p>
+            <noscript><p class="small">AI 이미지 생성은 브라우저의 자바스크립트가 켜져 있어야 동작합니다. 조명 목록과 색온도 비교는 위에서 그대로 보실 수 있어요.</p></noscript>
           </div>
         </form>
       </div>
@@ -396,6 +417,28 @@
       </div>
     </section>
   </main>
+  <script>
+  // 목록 스크립트가 한 번 실패해도 화면이 비어 있지 않도록, 비어 있으면 한 번 더 불러온다.
+  addEventListener('load', function () {
+    if (window.__saetbyeolReady) return;
+    var tries = 0;
+    function reload() {
+      if (window.__saetbyeolReady || tries++ > 2) return;
+      var catalog = document.createElement('script');
+      catalog.src = 'saetbyeol-assets/catalog-v1.js?retry=' + Date.now();
+      catalog.onload = function () {
+        if (window.__saetbyeolReady) return;
+        var main = document.createElement('script');
+        main.src = 'saetbyeol-assets/showroom-v1.js?retry=' + Date.now();
+        main.onerror = function () { setTimeout(reload, 1500); };
+        document.body.appendChild(main);
+      };
+      catalog.onerror = function () { setTimeout(reload, 1500); };
+      document.body.appendChild(catalog);
+    }
+    setTimeout(reload, 500);
+  });
+  </script>
   <footer class="dark">
     <div class="shell footer-inner">
       <a class="wordmark" href="#top">샛별조명 <span lang="en">SAETBYEOL LIGHTING</span></a>

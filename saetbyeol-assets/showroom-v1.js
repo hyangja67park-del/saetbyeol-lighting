@@ -57,29 +57,17 @@
   updateComparison();
 
   const toneStage = get('tone-stage');
-  const toneButtons = get('tone-buttons');
+  const toneInputs = [...document.querySelectorAll('.tone-input')];
   toneStage.setAttribute('role', 'img');
-  for (const tone of tones) {
-    const button = make('button', 'tone-option');
-    button.type = 'button';
-    button.dataset.tone = tone.id;
-    button.append(make('strong', '', tone.id + 'K'), make('small', '', tone.name));
-    button.addEventListener('click', () => setTemperature(tone.id));
-    toneButtons.append(button);
-    const image = photo(sampleAfter, '');
-    image.dataset.tone = tone.id;
-    image.setAttribute('aria-hidden', 'true');
-    toneStage.append(image);
-  }
   function setTemperature(id) {
     const tone = toneById.get(id);
+    if (!tone) return;
     toneStage.dataset.tone = id;
     toneStage.setAttribute('aria-label', '같은 식탁의 색온도 연출, ' + tone.name + ' ' + id + 'K');
-    for (const button of toneButtons.children) button.setAttribute('aria-pressed', String(button.dataset.tone === id));
-    for (const image of toneStage.children) image.dataset.active = String(image.dataset.tone === id);
-    get('tone-description').textContent = tone.description;
   }
-  setTemperature('2700');
+  for (const input of toneInputs) input.addEventListener('change', () => setTemperature(input.value));
+  const checkedTone = document.querySelector('.tone-input:checked');
+  setTemperature(checkedTone ? checkedTone.value : '2700');
 
   const inquirySpace = get('inquiry-space');
   const inquiryText = get('inquiry-text');
@@ -128,9 +116,10 @@
   const collectionDetail = get('collection-detail');
   const studioProduct = get('studio-product');
   const studioTone = get('studio-tone');
-  studioProduct.append(...products.map(product => option(product.id, product.name)));
-  studioTone.append(...tones.map(tone => option(tone.id, tone.id + 'K ' + tone.name.split(' ').at(-1))));
+  studioProduct.replaceChildren(...products.map(product => option(product.id, product.name)));
+  studioTone.replaceChildren(...tones.map(tone => option(tone.id, tone.id + 'K ' + tone.name.split(' ').at(-1))));
 
+  collection.replaceChildren();
   for (const space of spaces) {
     const article = make('article', 'collection-item reveal');
     const tile = make('button', 'collection-tile');
@@ -897,7 +886,14 @@
     }
     const localServer = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
     try {
-      const response = await fetch('/api/studio', { cache:'no-store' });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      let response;
+      try {
+        response = await fetch('/api/studio', { cache:'no-store', signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
       if (!response.ok) throw new Error('Studio connection unavailable');
       const settings = await response.json();
       connectKakaoChat(settings.kakaoChat);
@@ -954,4 +950,5 @@
       window.addEventListener('load', () => { alignHashTarget(); setTimeout(alignHashTarget, 400); }, { once:true });
     }
   }
+  window.__saetbyeolReady = true;
 })();
