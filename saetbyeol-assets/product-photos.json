@@ -9,6 +9,7 @@
   "15oq_PlbBl9eH6zhO4__SmglxITchAHYI": "saetbyeol-photos/db/15oq_PlbBl9eH6zhO4__SmglxITchAHYI.webp",
   "16J5TSAsL5dA9hKRgHch-zkZGSE3TUW5H": "saetbyeol-photos/db/16J5TSAsL5dA9hKRgHch-zkZGSE3TUW5H.webp",
   "16kZmaNM7zCZQO7qBziI7Da-YRjnficYi": "saetbyeol-photos/db/16kZmaNM7zCZQO7qBziI7Da-YRjnficYi.webp",
+  "17CdJYscY77DeYDveS2wi66Ksnundkwo7": "saetbyeol-photos/db/17CdJYscY77DeYDveS2wi66Ksnundkwo7.webp",
   "17diWuTZXUCa3Fab8qQ43zNNBEBKjTGJV": "saetbyeol-photos/db/17diWuTZXUCa3Fab8qQ43zNNBEBKjTGJV.webp",
   "18aMmwLPVbRI1DjVjXUIubKuFtqPfvVIb": "saetbyeol-photos/db/18aMmwLPVbRI1DjVjXUIubKuFtqPfvVIb.webp",
   "19GtYBMllsLULNyA6_TakwvtPRwAPUoRE": "saetbyeol-photos/db/19GtYBMllsLULNyA6_TakwvtPRwAPUoRE.webp",
@@ -57,6 +58,10 @@
   "1vB6CsohCE2tAI5dp8qHTY5feEb_Iikr_": "saetbyeol-photos/db/1vB6CsohCE2tAI5dp8qHTY5feEb_Iikr_.webp"
  },
  "products": {
+  "SB-001": {
+   "fileId": "17CdJYscY77DeYDveS2wi66Ksnundkwo7",
+   "name": "투명 이중 링 펜던트"
+  },
   "SB-002": {
    "fileId": "1VrMneK3uPUvO7oxb6J3ciDXyjo1ns269",
    "name": "골드 리본 펜던트"
@@ -279,5 +284,5 @@
   }
  },
  "sheetId": "1mWqyYMr-lxDnEUuuYr2I1wbhVv4P-0rykymbi8C2X7g",
- "updated": "2026-12-12 13:28"
+ "updated": "2026-12-12 18:41"
 }
