@@ -595,8 +595,8 @@
 
   const AI_KEY_STORAGE = 'saetbyeol_ai_api_key';
   const LEGACY_GEMINI_KEY_STORAGE = 'saetbyeol_gemini_api_key';
-  const geminiModels = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
-  const openaiModels = ['gpt-image-2.6-flare', 'gpt-image-1']; // showroom-server.cjs와 같은 순서로 시도
+  const geminiModels = ['gemini-3.1-flash-image', 'gemini-nano-banana-2.1', 'gemini-2.5-flash-image'];
+  const openaiModels = ['gpt-image-2.6-flare', 'gpt-image-2.5-flare', 'gpt-image-2.6-sunburst', 'gpt-image-2.5-sunburst', 'gpt-image-1']; // 최신 모델 순차 시도
   const openaiEditsURL = 'https://api.openai.com/v1/images/edits';
   const referenceCache = new Map();
   let memoryKey = '';
@@ -1029,9 +1029,10 @@
       aiStatus.textContent = '조명 교체 예상 이미지가 완성됐어요.';
       studioStage.scrollIntoView({ block:'nearest' });
     } catch (error) {
+      console.error('[AI Studio Error]', error);
       if (aiRequest === request) {
         aiStatus.textContent = error instanceof TypeError || error instanceof DOMException
-          ? 'AI 편집 결과를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'
+          ? 'AI 편집 결과를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요. (' + (error.message || error.name) + ')'
           : error.message;
       }
     } finally {
