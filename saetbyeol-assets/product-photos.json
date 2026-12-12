@@ -4,10 +4,16 @@
   "15oq_PlbBl9eH6zhO4__SmglxITchAHYI": "saetbyeol-photos/db/15oq_PlbBl9eH6zhO4__SmglxITchAHYI.webp",
   "16J5TSAsL5dA9hKRgHch-zkZGSE3TUW5H": "saetbyeol-photos/db/16J5TSAsL5dA9hKRgHch-zkZGSE3TUW5H.webp",
   "18aMmwLPVbRI1DjVjXUIubKuFtqPfvVIb": "saetbyeol-photos/db/18aMmwLPVbRI1DjVjXUIubKuFtqPfvVIb.webp",
+  "19UNd_zT_Gg0LE9BlY0aAnNdarFJf8ynf": "saetbyeol-photos/db/19UNd_zT_Gg0LE9BlY0aAnNdarFJf8ynf.webp",
+  "19eLGJhQ-D_dKigfabLay8Fx7LmvDKTWE": "saetbyeol-photos/db/19eLGJhQ-D_dKigfabLay8Fx7LmvDKTWE.webp",
   "1Bwp1IDNwZD1PAUmdnxO4dHhI7E3TgPmF": "saetbyeol-photos/db/1Bwp1IDNwZD1PAUmdnxO4dHhI7E3TgPmF.webp",
+  "1CKHpmI1gJKJonenyqIgPnKAAVqquH8yH": "saetbyeol-photos/db/1CKHpmI1gJKJonenyqIgPnKAAVqquH8yH.webp",
   "1Dbw1nEj0m5fmZtj-ZutsXYL7RmRmJDzP": "saetbyeol-photos/db/1Dbw1nEj0m5fmZtj-ZutsXYL7RmRmJDzP.webp",
+  "1GGvcr2TTqcB6DrA9JvLU5q0dG-wvBSsg": "saetbyeol-photos/db/1GGvcr2TTqcB6DrA9JvLU5q0dG-wvBSsg.webp",
   "1H8RQZSMYJRekDJxqA5M0Pso1nmemL8nA": "saetbyeol-photos/db/1H8RQZSMYJRekDJxqA5M0Pso1nmemL8nA.webp",
   "1KnjYYnd3Gd89k2VhCfPdDgf0PdXxt4fO": "saetbyeol-photos/db/1KnjYYnd3Gd89k2VhCfPdDgf0PdXxt4fO.webp",
+  "1Md4EBoJ765HEEaj68zGDJHAlNX-KUzFz": "saetbyeol-photos/db/1Md4EBoJ765HEEaj68zGDJHAlNX-KUzFz.webp",
+  "1N8jkqt3wRSWt2N-svjothQpxdMBssYwG": "saetbyeol-photos/db/1N8jkqt3wRSWt2N-svjothQpxdMBssYwG.webp",
   "1Oy-FrkqOaERwg0kbhXzoOYLumKxmWVci": "saetbyeol-photos/db/1Oy-FrkqOaERwg0kbhXzoOYLumKxmWVci.webp",
   "1Ta3QEAGVWmb3-4Tou6SotgrYURXz7EC0": "saetbyeol-photos/db/1Ta3QEAGVWmb3-4Tou6SotgrYURXz7EC0.webp",
   "1VrMneK3uPUvO7oxb6J3ciDXyjo1ns269": "saetbyeol-photos/db/1VrMneK3uPUvO7oxb6J3ciDXyjo1ns269.webp",
@@ -17,82 +23,235 @@
   "1emEt0PECvkBdWYHP795F16xhyNP_RPWs": "saetbyeol-photos/db/1emEt0PECvkBdWYHP795F16xhyNP_RPWs.webp",
   "1gmBtmboFP877ik4fGVWjCwPSWjbXv1Z2": "saetbyeol-photos/db/1gmBtmboFP877ik4fGVWjCwPSWjbXv1Z2.webp",
   "1kBc5JINVhMeI4bgltR1CaZWacCInBEkw": "saetbyeol-photos/db/1kBc5JINVhMeI4bgltR1CaZWacCInBEkw.webp",
-  "1kOPuA1Qxkt7okVc3p8QS_zMQ9IJun4fX": "saetbyeol-photos/db/1kOPuA1Qxkt7okVc3p8QS_zMQ9IJun4fX.webp"
+  "1kOPuA1Qxkt7okVc3p8QS_zMQ9IJun4fX": "saetbyeol-photos/db/1kOPuA1Qxkt7okVc3p8QS_zMQ9IJun4fX.webp",
+  "1mlYJFt1NUpkODo_1ojACWe12GwxszoQz": "saetbyeol-photos/db/1mlYJFt1NUpkODo_1ojACWe12GwxszoQz.webp",
+  "1prmKLVmAYVNkwWEC6FdRrczz0NVn7e5E": "saetbyeol-photos/db/1prmKLVmAYVNkwWEC6FdRrczz0NVn7e5E.webp",
+  "1sI3YtK5wv5C8sE89oindQ_jLaIYYtuds": "saetbyeol-photos/db/1sI3YtK5wv5C8sE89oindQ_jLaIYYtuds.webp",
+  "1uIusBNhfEeVDxzVb1yeFSiLdhRStOFhL": "saetbyeol-photos/db/1uIusBNhfEeVDxzVb1yeFSiLdhRStOFhL.webp",
+  "1vB6CsohCE2tAI5dp8qHTY5feEb_Iikr_": "saetbyeol-photos/db/1vB6CsohCE2tAI5dp8qHTY5feEb_Iikr_.webp"
  },
  "products": {
-  "sb-002": {
+  "SB-002": {
    "fileId": "1VrMneK3uPUvO7oxb6J3ciDXyjo1ns269",
    "name": "골드 리본 펜던트"
   },
-  "sb-003": {
+  "SB-003": {
    "fileId": "1Ta3QEAGVWmb3-4Tou6SotgrYURXz7EC0",
    "name": "우드 사각 3등 펜던트"
   },
-  "sb-004": {
+  "SB-004": {
    "fileId": "1H8RQZSMYJRekDJxqA5M0Pso1nmemL8nA",
    "name": "블랙 계단형 라인 조명"
   },
-  "sb-005": {
+  "SB-005": {
    "fileId": "1YnQszynLGTsS5CHf4_SEmR54_mNf2GAQ",
    "name": "컬러 원통 갓 3등 펜던트"
   },
-  "sb-006": {
+  "SB-006": {
    "fileId": "1KnjYYnd3Gd89k2VhCfPdDgf0PdXxt4fO",
    "name": "실버 직사각 투명 장식 펜던트"
   },
-  "sb-007": {
+  "SB-007": {
    "fileId": "16J5TSAsL5dA9hKRgHch-zkZGSE3TUW5H",
    "name": "골드 세로바 프리즘 샹들리에"
   },
-  "sb-008": {
+  "SB-008": {
    "fileId": "1YoRhNL9pwm7rDuHfhxROn9rthR0AbMzq",
    "name": "우드바 컬러 갓 4등"
   },
-  "sb-009": {
+  "SB-009": {
    "fileId": "1kOPuA1Qxkt7okVc3p8QS_zMQ9IJun4fX",
    "name": "투명 볼 3등 펜던트"
   },
-  "sb-010": {
+  "SB-010": {
    "fileId": "1kBc5JINVhMeI4bgltR1CaZWacCInBEkw",
    "name": "골드바 와이어 볼 펜던트"
   },
-  "sb-011": {
+  "SB-011": {
    "fileId": "18aMmwLPVbRI1DjVjXUIubKuFtqPfvVIb",
    "name": "골드 원뿔 접시형 3등"
   },
-  "sb-012": {
+  "SB-012": {
    "fileId": "14Oa4LLs8T8bzFPK1SoGt1Ro7buwXLvA1",
    "name": "블루 반구 갓 3등 펜던트"
   },
-  "sb-013": {
+  "SB-013": {
    "fileId": "1bCLK5htLNeRRxGKaypflePkG5cHXbGmd",
    "name": "뉴 슬림 하이엔 골드 시리즈"
   },
-  "sb-014": {
+  "SB-014": {
    "fileId": "1Bwp1IDNwZD1PAUmdnxO4dHhI7E3TgPmF",
    "name": "투명 주름 갓 1등 펜던트"
   },
-  "sb-015": {
+  "SB-015": {
    "fileId": "1gmBtmboFP877ik4fGVWjCwPSWjbXv1Z2",
    "name": "다크 테두리 원형 천장등"
   },
-  "sb-016": {
+  "SB-016": {
    "fileId": "1Dbw1nEj0m5fmZtj-ZutsXYL7RmRmJDzP",
    "name": "투명 비즈 프린지 1등 펜던트"
   },
-  "sb-017": {
+  "SB-017": {
    "fileId": "1Oy-FrkqOaERwg0kbhXzoOYLumKxmWVci",
    "name": "비대칭 사각 2판 천장등"
   },
-  "sb-018": {
+  "SB-018": {
    "fileId": "1emEt0PECvkBdWYHP795F16xhyNP_RPWs",
    "name": "투명 장식 이중 테두리 원형등"
   },
-  "sb-020": {
+  "SB-020": {
    "fileId": "15oq_PlbBl9eH6zhO4__SmglxITchAHYI",
    "name": "골드 미러 링 직부형 조명"
+  },
+  "SB-022": {
+   "fileId": "1N8jkqt3wRSWt2N-svjothQpxdMBssYwG",
+   "name": "TQ-55 뉴 리오 1등 P/D"
+  },
+  "SB-023": {
+   "fileId": "1sI3YtK5wv5C8sE89oindQ_jLaIYYtuds",
+   "name": "SW-A124 르슈아 실링팬 52인치"
+  },
+  "SB-024": {
+   "fileId": "1prmKLVmAYVNkwWEC6FdRrczz0NVn7e5E",
+   "name": "뉴 슬림 하이엔 화이트 시리즈"
+  },
+  "SB-025": {
+   "fileId": "19eLGJhQ-D_dKigfabLay8Fx7LmvDKTWE",
+   "name": "ATL-988 라탄 갓1등 P/D 300"
+  },
+  "SB-026": {
+   "fileId": "1Md4EBoJ765HEEaj68zGDJHAlNX-KUzFz",
+   "name": "TJ-107 샤프 600/900/1200 P/D"
+  },
+  "SB-027": {
+   "fileId": "1CKHpmI1gJKJonenyqIgPnKAAVqquH8yH",
+   "name": "XH-P210 트라이 1등 P/D"
+  },
+  "SB-028": {
+   "fileId": "1vB6CsohCE2tAI5dp8qHTY5feEb_Iikr_",
+   "name": "XH-9020 바네스 1등 P/D"
+  },
+  "SB-029": {
+   "fileId": "1uIusBNhfEeVDxzVb1yeFSiLdhRStOFhL",
+   "name": "CK-0163 앤티 P/D 200"
+  },
+  "SB-030": {
+   "fileId": "1hhBT8iSCTJ2mL1yEgB16S5hInzyKqt79",
+   "name": "비즈 사각 P/D LED"
+  },
+  "SB-031": {
+   "fileId": "1mlYJFt1NUpkODo_1ojACWe12GwxszoQz",
+   "name": "TQ-25 베이직 P/D_A"
+  },
+  "SB-032": {
+   "fileId": "1QvM0ayvNfFB4qEE3oXbXL1iy7mkLoENF",
+   "name": "에이스 가지 2단 10등 P/D"
+  },
+  "SB-033": {
+   "fileId": "1GGvcr2TTqcB6DrA9JvLU5q0dG-wvBSsg",
+   "name": "비즈 쵸코사각 P/D"
+  },
+  "SB-034": {
+   "fileId": "19UNd_zT_Gg0LE9BlY0aAnNdarFJf8ynf",
+   "name": "비즈 쵸코 5등 P/D"
+  },
+  "SB-035": {
+   "fileId": "1kIyC40e0Q2yBEtbJLrj2zwwRdaQmVKCG",
+   "name": "ABC 1등 P/D"
+  },
+  "SB-036": {
+   "fileId": "1aYaQVeZJkAoTLDHUL2yLRchCiD6N_1d0",
+   "name": "스마트A 3등 P/D"
+  },
+  "SB-037": {
+   "fileId": "1B1Tw1vZMaURowNi4FxpQ3DyqDqjKVF_w",
+   "name": "스카이 블루 P/D"
+  },
+  "SB-038": {
+   "fileId": "1M8DNXM3hPjHXv2OzcAykkTC6HXay4194",
+   "name": "자작 3등 매입"
+  },
+  "SB-039": {
+   "fileId": "1Srml1sfi5rChURj-_mMm_w25eMpJNSS-",
+   "name": "KJ-36-1 다이아볼 5등 원형 P/D"
+  },
+  "SB-040": {
+   "fileId": "17diWuTZXUCa3Fab8qQ43zNNBEBKjTGJV",
+   "name": "KJ-68-2 체크 2등 P/D"
+  },
+  "SB-041": {
+   "fileId": "1agZxoh5Ag6ZoCLALpgvf2e0MQZD3Hk7r",
+   "name": "KJ-75-2 토리 2등 P/D"
+  },
+  "SB-042": {
+   "fileId": "13nYTm_1B-G7Q28Sm6IMsWxs7R-LKADD2",
+   "name": "KJ-26-2 분수 6등 P/D"
+  },
+  "SB-043": {
+   "fileId": "1lwnUE14_pLlidBWdjBMvmFGudr-1-cKj",
+   "name": "KJ-26-4 분수 1등 P/D"
+  },
+  "SB-044": {
+   "fileId": "1PAcoR2QOrlfZUFfTH7cvuKtIfsHLDI6S",
+   "name": "KJ-77-1 유스 1등 P/D"
+  },
+  "SB-045": {
+   "fileId": "1VksM_DsGDjrPeUP4bji2PzkwplhDd311",
+   "name": "KJ-74-3 솔리드 2등 P/D"
+  },
+  "SB-046": {
+   "fileId": "11J-nwT2Vudyv6jaD_SCONEcl8kizDs9J",
+   "name": "KJ-119-1 큐솔 거실 920"
+  },
+  "SB-047": {
+   "fileId": "1mNd6AHrDAqJ6d9u8mxlJgsF1tGXNXr7z",
+   "name": "KJ-82-1 로미오 1등 P/D(大)"
+  },
+  "SB-048": {
+   "fileId": "16kZmaNM7zCZQO7qBziI7Da-YRjnficYi",
+   "name": "KJ-135 초슬림 라인 시리즈"
+  },
+  "SB-049": {
+   "fileId": "1-QaJT1Nd61p5Q5suRvd_XBqtDZvmi5hw",
+   "name": "KJ-100-1 K실링팬 42/52인치"
+  },
+  "SB-050": {
+   "fileId": "12DdLIpbuV3SEXbVTMc0AuSuUdJb4tpCb",
+   "name": "KJ-105-6 쓰리스타 방등"
+  },
+  "SB-051": {
+   "fileId": "1gZc3vUJtUhlb0fbR_gdG0n7b01RDOglb",
+   "name": "KJ-105-7 투앤문 방등"
+  },
+  "SB-052": {
+   "fileId": "1VefMlMUCbHublJRJMumU5MESn1hKDygU",
+   "name": "KJ-78-2 썬캡 2등 P/D"
+  },
+  "SB-053": {
+   "fileId": "19GtYBMllsLULNyA6_TakwvtPRwAPUoRE",
+   "name": "KJ-119-2 큐솔 거실 720"
+  },
+  "SB-054": {
+   "fileId": "1Rj5KyWrrxvlcm03S8izOAZ8saBaTsR19",
+   "name": "KJ-119-4 큐솔 방등"
+  },
+  "SB-055": {
+   "fileId": "1hONt5dXVCLaW6RS7VSNi-YNmd7wV9URE",
+   "name": "KJ-2 전구·램프 시리즈"
+  },
+  "SB-056": {
+   "fileId": "1mbosKYsX8wVCMSgIWD8jrUuJAAWGh_dh",
+   "name": "KJ-49 커리아 시리즈"
+  },
+  "SB-057": {
+   "fileId": "1VUvS7iV9hexGhU_K5rXHR4Y1ecDZBK7_",
+   "name": "KJ-158 미니콘·에디슨 램프 시리즈"
+  },
+  "SB-058": {
+   "fileId": "10vcmvt5VZETdQRAYY1qi2y1rkE84ytpg",
+   "name": "KJ-144 디밍 매입등 시리즈"
   }
  },
  "sheetId": "1mWqyYMr-lxDnEUuuYr2I1wbhVv4P-0rykymbi8C2X7g",
- "updated": "2026-12-10 05:24"
+ "updated": "2026-12-12 13:19"
 }
