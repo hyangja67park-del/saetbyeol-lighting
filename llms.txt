@@ -10,7 +10,7 @@
 - 전화: 0507-1468-5089
 - 영업시간: 월–금 09:00–19:00 · 토 09:00–18:00 · 일요일 휴무
 - 주차: 건물 뒤편
-- [홈페이지](https://hyangja67park-del.github.io/saetbyeol-lighting/)
+- [홈페이지](https://saetbyeol-lighting.pages.dev/)
 - [네이버 지도·리뷰](https://naver.me/FPZj7CA4)
 - [당근 상담](https://www.daangn.com/kr/local-profile/fm219agpxhua/)
 
@@ -36,4 +36,4 @@
 
 ## 주요 페이지
 
-- [샛별조명 쇼룸](https://hyangja67park-del.github.io/saetbyeol-lighting/): 컬렉션, 설치 전후 비교, AI 조명 스튜디오, 매장·상담 안내
+- [샛별조명 쇼룸](https://saetbyeol-lighting.pages.dev/): 컬렉션, 설치 전후 비교, AI 조명 스튜디오, 매장·상담 안내

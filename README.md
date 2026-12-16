@@ -2,7 +2,7 @@
 
 남양주 샛별전기조명의 웹사이트입니다. 공간별 조명 소개, 설치 전후 비교, 색온도 체험과 AI 조명 교체 미리보기를 제공합니다.
 
-- 공개 주소: https://hyangja67park-del.github.io/saetbyeol-lighting/
+- 공개 주소: https://saetbyeol-lighting.pages.dev/
 
 ## AI 조명 스튜디오 (온라인)
 
