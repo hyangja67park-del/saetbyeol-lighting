@@ -1,6 +1,6 @@
 // 매장 정보와 이미지가 확정되면 이 파일의 항목을 교체하세요.
 const saetbyeolCatalog = {
-  kakaoChat: 'https://pf.kakao.com/_TxczeX/chat',
+  kakaoChat: '',
   sampleBefore: 'saetbyeol-photos/editorial/dining-before.jpg',
   sampleAfter: 'saetbyeol-photos/hero-dining.jpg',
   spaces: [

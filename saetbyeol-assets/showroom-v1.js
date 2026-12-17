@@ -105,7 +105,6 @@
     const link = get('kakao-link');
     link.href = address;
     link.hidden = false;
-    get('kakao-pending').hidden = true;
     get('inquiry-chat').href = address;
     get('inquiry-chat').textContent = '카카오톡 1:1 채팅 열기 ↗';
   }
@@ -373,8 +372,10 @@
   const keyReveal = get('ai-key-reveal');
   const keyNote = get('ai-key-note');
   const keyHelp = get('ai-key-help');
+  const keyToggle = get('ai-key-toggle');
   const consentText = get('ai-consent-text');
   let studioMode = 'none';
+  let keyBoxOpen = false;
   let aiRequest = null;
   let aiResultURL = '';
   let tableGuideSupported = false;
@@ -653,9 +654,18 @@
     } else {
       keyNote.textContent = 'Gemini 키가 이 브라우저에 저장되어 있어요. AI 조명 이미지 만들기를 누르면 Google Gemini로 바로 생성해요.';
     }
-    keyHelp.hidden = Boolean(key) || studioMode !== 'browser';
+    keyHelp.hidden = Boolean(key) || studioMode !== 'browser' || !keyBoxOpen;
     updateConsentText();
   }
+  function setKeyPanel(open) {
+    keyBoxOpen = Boolean(open) && studioMode === 'browser';
+    keyBox.hidden = !keyBoxOpen;
+    keyToggle.hidden = studioMode !== 'browser';
+    keyToggle.setAttribute('aria-expanded', String(keyBoxOpen));
+    keyToggle.textContent = keyBoxOpen ? '매장용 설정 닫기' : '매장용 설정';
+    refreshKeyUI();
+  }
+  keyToggle.addEventListener('click', () => setKeyPanel(!keyBoxOpen));
   keySave.addEventListener('click', () => {
     const value = keyInput.value.trim();
     if (!value) {
@@ -948,9 +958,7 @@
       return;
     }
     if (studioMode === 'browser' && !storedKey()) {
-      aiStatus.textContent = 'AI API 키(OpenAI 또는 Gemini)를 먼저 저장해 주세요.';
-      keyBox.hidden = false;
-      keyInput.focus();
+      aiStatus.textContent = '이 기기에서는 AI 미리보기가 켜져 있지 않아요. 매장에서 무료로 체험해 보세요.';
       return;
     }
     if (!aiConsent.checked) {
@@ -964,11 +972,13 @@
     // 매장 상품 DB에서 불러온 조명은 이 컴퓨터의 AI 서버가 사진을 갖고 있지 않아 브라우저 키로 만듭니다.
     const useServer = studioMode === 'server' && !product.live;
     if (!useServer && !storedKey()) {
-      aiStatus.textContent = studioMode === 'server'
-        ? '이 조명은 매장 상품 DB에서 불러와 이 컴퓨터의 AI 서버가 사진을 알지 못해요. AI API 키를 저장하면 브라우저에서 바로 만들 수 있어요.'
-        : 'AI API 키(OpenAI 또는 Gemini)를 먼저 저장해 주세요.';
-      keyBox.hidden = false;
-      keyInput.focus();
+      if (studioMode === 'server') {
+        aiStatus.textContent = '이 조명은 매장 상품 DB에서 불러와 이 컴퓨터의 AI 서버가 사진을 알지 못해요. AI 키를 저장하면 브라우저에서 바로 만들 수 있어요.';
+        keyBox.hidden = false;
+        keyInput.focus();
+      } else {
+        aiStatus.textContent = '이 기기에서는 AI 미리보기가 켜져 있지 않아요. 매장에서 무료로 체험해 보세요.';
+      }
       return;
     }
     const points = alignment === 'table' ? tablePoints : [];
@@ -1048,9 +1058,9 @@
     studioMode = mode;
     studioAI.hidden = false;
     tableGuideSupported = true;
-    get('ai-availability').hidden = true;
+    if (mode === 'server') get('ai-availability').hidden = true;
     get('ai-local-help').hidden = true;
-    keyBox.hidden = mode !== 'browser';
+    setKeyPanel(false);
     updateConsentText();
     if (mode === 'browser') refreshKeyUI();
     updateTableGuide();

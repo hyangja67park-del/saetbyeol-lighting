@@ -78,9 +78,9 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="saetbyeol-assets/showroom-v1.css?v=20261210d">
-  <script defer src="saetbyeol-assets/catalog-v1.js?v=20261210d"></script>
-  <script defer src="saetbyeol-assets/showroom-v1.js?v=20261210d"></script>
+  <link rel="stylesheet" href="saetbyeol-assets/showroom-v1.css?v=20261217a">
+  <script defer src="saetbyeol-assets/catalog-v1.js?v=20261217a"></script>
+  <script defer src="saetbyeol-assets/showroom-v1.js?v=20261217a"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
@@ -278,6 +278,7 @@
                 </select></label>
               </div>
               <button type="button" class="text-action" id="ai-table-jump" hidden>사진에서 식탁 기준선 표시</button>
+              <button type="button" class="text-action ai-key-toggle" id="ai-key-toggle" aria-expanded="false" aria-controls="ai-key-box" hidden>매장용 설정</button>
               <div class="ai-key" id="ai-key-box" hidden>
                 <p class="ai-key-title">AI API 키 설정 (OpenAI · Gemini)</p>
                 <div class="ai-key-row">
@@ -301,7 +302,7 @@
                 <p>설치 예상 이미지는 참고용입니다. 실제 크기, 밝기와 설치 가능 여부는 매장에서 확인해 주세요.</p>
               </details>
             </div>
-            <p class="small" id="ai-availability" role="status">AI 이미지는 OpenAI 또는 Gemini API 키를 넣으면 만들 수 있어요.</p>
+            <p class="small" id="ai-availability" role="status">매장 방문 시 우리 집 사진으로 조명 미리보기를 무료로 체험해 보실 수 있어요.</p>
             <p class="small" id="ai-local-help" hidden>같은 폴더의 <strong>AI-초기화-후-실행.cmd</strong>를 실행하면 AI 스튜디오가 열립니다.</p>
             <p class="small" id="ai-key-help" hidden>AI 이미지는 <strong>OpenAI(sk-…) 또는 Gemini API 키</strong>를 저장한 뒤에 만들 수 있어요. 키는 브라우저에만 남습니다.</p>
             <noscript><p class="small">AI 이미지 생성은 브라우저의 자바스크립트가 켜져 있어야 동작합니다. 조명 목록과 색온도 비교는 위에서 그대로 보실 수 있어요.</p></noscript>
@@ -359,7 +360,6 @@
             <a class="button outline" href="https://www.daangn.com/kr/local-profile/fm219agpxhua/?referrer=share">당근 상담 ↗</a>
             <a class="button outline" id="kakao-link" hidden>카카오톡 1:1 상담 ↗</a>
           </div>
-          <p class="caption" id="kakao-pending">카카오톡 상담 링크는 준비 중입니다.</p>
           <img class="storefront" src="saetbyeol-photos/store/storefront.jpg" alt="샛별전기조명 간판과 매장 입구" width="1250" height="938" loading="lazy">
         </div>
         <div class="inquiry" id="estimate">
