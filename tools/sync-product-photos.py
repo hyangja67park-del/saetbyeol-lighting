@@ -25,7 +25,7 @@ from datetime import datetime, timezone, timedelta
 
 from PIL import Image
 
-SHEET_ID = '1mWqyYMr-lxDnEUuuYr2I1wbhVv4P-0rykymbi8C2X7g'
+SHEET_ID = '1i9ecW1D6ht-b_rC_k9ra-49J0pqchs_AvTJ4K6mb7_8'
 SHEET_NAME = '상품 DB'
 CSV_URL = ('https://docs.google.com/spreadsheets/d/' + SHEET_ID +
            '/gviz/tq?tqx=out:csv&sheet=' + urllib.parse.quote(SHEET_NAME))

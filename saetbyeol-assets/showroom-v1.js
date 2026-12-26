@@ -188,7 +188,7 @@
   // ── 매장 상품 DB(구글 시트) 연동 ───────────────────────────────────────────
   // 시트의 '주문 가능 여부'가 '주문 가능'이고 사진 링크가 있는 상품만 조명 목록에 넣습니다.
   // 시트를 읽지 못하면 위의 정적 조명 4개가 그대로 남아 안전하게 동작합니다.
-  const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1mWqyYMr-lxDnEUuuYr2I1wbhVv4P-0rykymbi8C2X7g/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('상품 DB');
+  const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1i9ecW1D6ht-b_rC_k9ra-49J0pqchs_AvTJ4K6mb7_8/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('상품 DB');
   const PHOTO_MANIFEST = 'saetbyeol-assets/product-photos.json';
   const drivePhoto = id => 'https://lh3.googleusercontent.com/d/' + id + '=w1200';
   const productSource = get('product-source');
